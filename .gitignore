@@ -2,3 +2,4 @@ out/
 .idea/
 game.log
 boards.db
+target/
