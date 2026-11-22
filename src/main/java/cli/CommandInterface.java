@@ -6,13 +6,14 @@ import io.BoardPrinter;
 import logic.Game;
 import model.*;
 import util.GameLogger;
+import ai.Opponent;
 
 import java.util.Scanner;
 
 public class CommandInterface {
     private Board board;
     private Game game;
-    private final RandomOpponent bot = new RandomOpponent();
+    private final Opponent bot = new RandomOpponent();
     private final Scanner in = new Scanner(System.in);
     private final BoardRepository repo = new BoardRepository("boards.db");
 

@@ -6,7 +6,7 @@ import model.*;
 import java.util.List;
 import java.util.Random;
 
-public class RandomOpponent {
+public class RandomOpponent implements Opponent {
     private final Random random;
 
     public RandomOpponent() {
@@ -17,7 +17,7 @@ public class RandomOpponent {
     public RandomOpponent(long seed) {
         this.random = new Random(seed);
     }
-
+@Override
     public Move chooseMove(Board board) {
         List<Move> all = MoveGenerator.allMoves(board, Player.MACHINE);
         if (all.isEmpty()) return null;
