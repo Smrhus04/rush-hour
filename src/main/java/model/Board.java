@@ -15,9 +15,26 @@ public class Board {
     {return cols;}
     public List<Vehicle> getVehicles()
     {return vehicles;}
-    public void addVehicle(Vehicle V){
-        vehicles.add(V);
-
+    public void addVehicle(Vehicle v) {
+        if (v.getLength() < 1) {
+            throw new IllegalArgumentException("Vehicle length must be at least 1");
+        }
+        for (Vehicle other : vehicles) {
+            if (other.getId().equals(v.getId())) {
+                throw new IllegalArgumentException("Duplicate vehicle id: " + v.getId());
+            }
+        }
+        for (int i = 0; i < v.getLength(); i++) {
+            int r = v.getRow() + (v.getOrientation() == Orientation.VERTICAL ? i : 0);
+            int c = v.getCol() + (v.getOrientation() == Orientation.HORIZONTAL ? i : 0);
+            if (!isInside(r, c)) {
+                throw new IllegalArgumentException("Vehicle " + v.getId() + " is outside the board");
+            }
+            if (getVehicleAt(r, c) != null) {
+                throw new IllegalArgumentException("Vehicle " + v.getId() + " overlaps another vehicle");
+            }
+        }
+        vehicles.add(v);
     }
     public boolean isInside(int r,int c){
         return r>=0 && r<rows && c>=0 && c<cols;
