@@ -1,15 +1,20 @@
 package cli;
 
+import ai.Opponent;
 import ai.RandomOpponent;
 import db.BoardRepository;
 import io.BoardPrinter;
 import logic.Game;
 import model.*;
 import util.GameLogger;
-import ai.Opponent;
 
 import java.util.Scanner;
 
+/**
+ * Text command interface: edit the board, save and load it, and play the
+ * human against the machine. It only parses commands and delegates the
+ * real work to the other layers.
+ */
 public class CommandInterface {
     private Board board;
     private Game game;
@@ -17,17 +22,27 @@ public class CommandInterface {
     private final Scanner in = new Scanner(System.in);
     private final BoardRepository repo = new BoardRepository("boards.db");
 
+    /**
+     * Creates the interface for a starting board.
+     *
+     * @param board the board to start with
+     */
     public CommandInterface(Board board) {
         this.board = board;
         this.game = new Game(board);
         GameLogger.info("Game started");
     }
 
+    /** Starts a fresh game on the current board (human moves first). */
     private void restartGame() {
         this.game = new Game(board);
         GameLogger.info("Game restarted");
     }
 
+    /**
+     * Runs the command loop until the user quits or someone wins.
+     * Commands: show, move, exit, new, add, remove, save, loadDB, list, quit.
+     */
     public void run() {
         System.out.println("Commands: show | move <id> <steps> | exit <id> | new <r> <c> | "
                 + "add <id> <r> <c> <len> <H/V> [owner] | remove <id> | "
@@ -98,6 +113,11 @@ public class CommandInterface {
         }
     }
 
+    /**
+     * Plays the human's move and, if the game continues, the machine's reply.
+     *
+     * @param m the human's move
+     */
     private void humanTurn(Move m) {
         game.play(m);
         System.out.println("You: " + m);

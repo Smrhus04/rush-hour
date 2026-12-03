@@ -6,18 +6,34 @@ import java.sql.*;
 import java.util.ArrayList;
 import java.util.List;
 
+/**
+ * Saves and loads boards in a local SQLite database. Two tables: boards
+ * (name and size) and vehicles (one row per vehicle, linked by board_id).
+ */
 public class BoardRepository {
     private final String url;
 
+    /**
+     * Opens (and creates if needed) the database file.
+     *
+     * @param dbPath path of the SQLite file
+     */
     public BoardRepository(String dbPath) {
         this.url = "jdbc:sqlite:" + dbPath;
         init();
     }
 
+    /**
+     * Opens a new connection to the database.
+     *
+     * @return an open connection
+     * @throws SQLException if the connection fails
+     */
     private Connection connect() throws SQLException {
         return DriverManager.getConnection(url);
     }
 
+    /** Creates the tables if they do not exist yet. */
     private void init() {
         try (Connection c = connect(); Statement s = c.createStatement()) {
             s.execute("CREATE TABLE IF NOT EXISTS boards ("
@@ -33,6 +49,14 @@ public class BoardRepository {
         }
     }
 
+    /**
+     * Saves a board under a name, replacing any board with the same name.
+     * Everything is written in one transaction.
+     *
+     * @param name  the name to save under
+     * @param board the board to save
+     * @throws SQLException if the database operation fails
+     */
     public void save(String name, Board board) throws SQLException {
         try (Connection c = connect()) {
             c.setAutoCommit(false);
@@ -76,6 +100,14 @@ public class BoardRepository {
         }
     }
 
+    /**
+     * Loads a saved board by name.
+     *
+     * @param name the name it was saved under
+     * @return the rebuilt board
+     * @throws SQLException             if the database operation fails
+     * @throws IllegalArgumentException if no board has that name
+     */
     public Board load(String name) throws SQLException {
         try (Connection c = connect()) {
             int boardId, rows, cols;
@@ -108,6 +140,12 @@ public class BoardRepository {
         }
     }
 
+    /**
+     * Lists the names of all saved boards.
+     *
+     * @return the board names in alphabetical order
+     * @throws SQLException if the database operation fails
+     */
     public List<String> list() throws SQLException {
         List<String> names = new ArrayList<>();
         try (Connection c = connect(); Statement s = c.createStatement();
@@ -117,6 +155,13 @@ public class BoardRepository {
         return names;
     }
 
+    /**
+     * Deletes a saved board and its vehicles, using the caller's connection.
+     *
+     * @param c    the open connection (part of the caller's transaction)
+     * @param name the name of the board to delete
+     * @throws SQLException if the database operation fails
+     */
     private void delete(Connection c, String name) throws SQLException {
         try (PreparedStatement ps = c.prepareStatement(
                 "DELETE FROM vehicles WHERE board_id IN (SELECT id FROM boards WHERE name = ?)")) {

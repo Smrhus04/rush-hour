@@ -3,6 +3,7 @@ package util;
 import java.io.IOException;
 import java.util.logging.*;
 
+/** Writes game events (moves, winner, saves, errors) to the file game.log. */
 public class GameLogger {
     private static final Logger LOGGER = Logger.getLogger("rushhour");
 
@@ -18,6 +19,17 @@ public class GameLogger {
         }
     }
 
+    /**
+     * Logs an informational message.
+     *
+     * @param msg the message to log
+     */
     public static void info(String msg) { LOGGER.info(msg); }
+
+    /**
+     * Logs a warning message.
+     *
+     * @param msg the message to log
+     */
     public static void warn(String msg) { LOGGER.warning(msg); }
 }

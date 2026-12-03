@@ -7,8 +7,20 @@ import java.nio.file.Files;
 import java.nio.file.Path;
 import java.util.List;
 
+/**
+ * Builds boards from a level file, or from the hardcoded default level.
+ * File format: first line "rows cols", then one vehicle per line:
+ * "id row col length H|V owner" where owner is HUMAN, MACHINE or NONE.
+ */
 public class LevelLoader {
 
+    /**
+     * Loads a board from a text file.
+     *
+     * @param path path of the level file
+     * @return the loaded board
+     * @throws IOException if the file is missing, empty or malformed
+     */
     public static Board load(String path) throws IOException {
         List<String> lines = Files.readAllLines(Path.of(path));
         if (lines.isEmpty()) throw new IOException("Empty file");
@@ -31,7 +43,12 @@ public class LevelLoader {
         return board;
     }
 
-    // اللوحة الافتراضية المبرمجة
+    /**
+     * Builds the hardcoded default board: Hero A (human), Hero B (machine)
+     * and neutral obstacle C on a 6 x 12 grid.
+     *
+     * @return the default board
+     */
     public static Board defaultBoard() {
         Board b = new Board(6, 12);
         b.addVehicle(new Vehicle("A", 2, 0, 2, Orientation.HORIZONTAL, true, "HUMAN"));
@@ -40,7 +57,13 @@ public class LevelLoader {
         return b;
     }
 
-    // يحاول يحمّل الملف، وإذا فشل يرجع الافتراضية
+    /**
+     * Tries to load a level file and falls back to the default board if the
+     * file cannot be read or is invalid.
+     *
+     * @param path path of the level file
+     * @return the loaded board, or the default board on any failure
+     */
     public static Board loadOrDefault(String path) {
         try {
             return load(path);
